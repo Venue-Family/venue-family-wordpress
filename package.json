@@ -1,0 +1,16 @@
+{
+  "name": "venue-family-wordpress",
+  "version": "1.0.0",
+  "description": "Venue Family WordPress Plugin",
+  "main": "assets/js/blocks.js",
+  "scripts": {
+    "wp-env": "wp-env",
+    "wp-env:start": "wp-env start",
+    "wp-env:stop": "wp-env stop",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "@wordpress/env": "^10.0.0"
+  }
+}

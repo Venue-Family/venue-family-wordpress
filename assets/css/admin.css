@@ -1,0 +1,65 @@
+/**
+ * Venue Family — Admin Styles
+ */
+.vf-admin-wrap {
+    max-width: 1000px;
+    margin-top: 20px;
+}
+
+.vf-admin-header-card {
+    background: #ffffff;
+    border: 1px solid #c3c4c7;
+    border-left: 4px solid #2563eb;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.vf-admin-header-content h2 {
+    margin: 0 0 6px 0;
+    font-size: 18px;
+    color: #1e293b;
+}
+
+.vf-admin-header-content p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.vf-admin-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.vf-admin-actions .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.vf-shortcode-reference {
+    background: #ffffff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    padding: 20px;
+    margin-top: 24px;
+}
+
+.vf-shortcode-reference h3 {
+    margin-top: 0;
+}
+
+.vf-shortcode-reference code {
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 3px 6px;
+    border-radius: 3px;
+    font-size: 13px;
+}

@@ -1,0 +1,20 @@
+# Dependencies
+vendor/
+node_modules/
+
+# Test Artifacts & Cache
+.phpunit.cache/
+.phpunit.result.cache
+storage/
+playwright-report/
+test-results/
+
+# Distribution Archives
+*.zip
+
+# System & Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
