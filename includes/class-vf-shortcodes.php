@@ -26,28 +26,24 @@ class Venue_Family_Shortcodes
         add_shortcode('venue_family_widget', [$this, 'render_widget']);
         add_shortcode('venue_family_signin', [$this, 'render_signin']);
         add_shortcode('venue_family_orders', [$this, 'render_orders']);
+        add_shortcode('venue_family_locations', [$this, 'render_locations']);
+        add_shortcode('venue_family_reviews', [$this, 'render_reviews']);
+        add_shortcode('venue_family_volunteering', [$this, 'render_volunteering']);
+        add_shortcode('venue_family_dashboard', [$this, 'render_dashboard']);
     }
 
-    /**
-     * Locate template with fallback to plugin templates directory.
-     *
-     * @param string $template_name
-     * @return string
-     */
     public function get_template_path(string $template_name): string
     {
-        // 1. Check active theme: {theme}/venue-family/{template_name}
         $theme_template = locate_template(['venue-family/' . $template_name, $template_name]);
         if ($theme_template) {
             return $theme_template;
         }
 
-        // 2. Fallback to plugin templates
         return VENUE_FAMILY_DIR . 'templates/' . $template_name;
     }
 
     /**
-     * [venue_family_events] — Native API grid or list view.
+     * [venue_family_events] — Native API grid or list view with optional filters.
      *
      * @param array<string, mixed> $atts
      * @return string
@@ -65,10 +61,19 @@ class Venue_Family_Shortcodes
             'category'     => '',
             'location'     => '',
             'tags'         => '',
-            'view'         => $default_layout, // 'grid' or 'list'
+            'view'         => $default_layout,
             'columns'      => 3,
             'show_images'  => 'true',
+            'show_filters' => 'false',
         ], $atts, 'venue_family_events');
+
+        // Allow frontend query overrides if filter bar is active
+        if (!empty($_GET['vf_search'])) {
+            $args['search'] = sanitize_text_field($_GET['vf_search']);
+        }
+        if (!empty($_GET['vf_type'])) {
+            $args['type'] = sanitize_text_field($_GET['vf_type']);
+        }
 
         wp_enqueue_style('venue-family-public');
         wp_enqueue_script('venue-family-resizer');
@@ -81,6 +86,7 @@ class Venue_Family_Shortcodes
             'category'     => $args['category'],
             'location'     => $args['location'],
             'tags'         => $args['tags'],
+            'search'       => $args['search'] ?? null,
         ];
 
         $response = $this->api->get_events($api_params);
@@ -93,9 +99,6 @@ class Venue_Family_Shortcodes
         }
 
         $events = $response['data'] ?? [];
-        if (empty($events)) {
-            return '<p class="vf-empty-state">' . esc_html__('No upcoming events found.', 'venue-family') . '</p>';
-        }
 
         // Queue SEO metadata in head
         foreach ($events as $event) {
@@ -114,10 +117,47 @@ class Venue_Family_Shortcodes
     }
 
     /**
-     * [venue_family_calendar] — Embedded interactive schedule.
+     * [venue_family_locations] — Native spaces & rental venue directory.
      *
      * @param array<string, mixed> $atts
      * @return string
+     */
+    public function render_locations(array $atts = []): string
+    {
+        $args = shortcode_atts([
+            'organization'      => $this->api->get_organization_slug(),
+            'columns'           => 3,
+            'inquiry_form_slug' => 'rental-inquiry',
+        ], $atts, 'venue_family_locations');
+
+        wp_enqueue_style('venue-family-public');
+        wp_enqueue_script('venue-family-resizer');
+
+        $response = $this->api->get_locations(['organization' => $args['organization']]);
+
+        if (is_wp_error($response)) {
+            if (current_user_can('manage_options')) {
+                return '<div class="vf-notice vf-notice-error"><p>' . esc_html($response->get_error_message()) . '</p></div>';
+            }
+            return '<p class="vf-empty-state">' . esc_html__('No venue spaces found.', 'venue-family') . '</p>';
+        }
+
+        $locations = $response['data'] ?? [];
+        if (empty($locations)) {
+            return '<p class="vf-empty-state">' . esc_html__('No venue spaces available at this time.', 'venue-family') . '</p>';
+        }
+
+        ob_start();
+        $template_file = $this->get_template_path('location-grid.php');
+        if (file_exists($template_file)) {
+            include $template_file;
+        }
+
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * [venue_family_calendar] — Embedded interactive schedule.
      */
     public function render_calendar(array $atts = []): string
     {
@@ -146,9 +186,6 @@ class Venue_Family_Shortcodes
 
     /**
      * [venue_family_tickets] — Inline ticket checkout embed.
-     *
-     * @param array<string, mixed> $atts
-     * @return string
      */
     public function render_tickets(array $atts = []): string
     {
@@ -168,9 +205,6 @@ class Venue_Family_Shortcodes
 
     /**
      * [venue_family_form] — Dynamic intake form / waiver embed.
-     *
-     * @param array<string, mixed> $atts
-     * @return string
      */
     public function render_form(array $atts = []): string
     {
@@ -190,9 +224,6 @@ class Venue_Family_Shortcodes
 
     /**
      * [venue_family_widget] — Compact sidebar events widget.
-     *
-     * @param array<string, mixed> $atts
-     * @return string
      */
     public function render_widget(array $atts = []): string
     {
@@ -214,9 +245,6 @@ class Venue_Family_Shortcodes
 
     /**
      * [venue_family_signin] — Attendee kiosk check-in embed.
-     *
-     * @param array<string, mixed> $atts
-     * @return string
      */
     public function render_signin(array $atts = []): string
     {
@@ -231,9 +259,6 @@ class Venue_Family_Shortcodes
 
     /**
      * [venue_family_orders] — Attendee order and tickets lookup embed.
-     *
-     * @param array<string, mixed> $atts
-     * @return string
      */
     public function render_orders(array $atts = []): string
     {
@@ -247,10 +272,54 @@ class Venue_Family_Shortcodes
     }
 
     /**
+     * [venue_family_reviews] — Organization/location review form embed.
+     */
+    public function render_reviews(array $atts = []): string
+    {
+        $args = shortcode_atts([
+            'organization' => $this->api->get_organization_slug(),
+            'type'         => 'organization',
+            'height'       => 600,
+        ], $atts, 'venue_family_reviews');
+
+        $query = [
+            'type' => $args['type'],
+        ];
+
+        $url = add_query_arg($query, "{$this->api->get_api_base_url()}/embed/reviews");
+        return $this->render_embed_iframe($url, (int) $args['height'], __('Venue Family Reviews', 'venue-family'));
+    }
+
+    /**
+     * [venue_family_volunteering] — Volunteering shifts embed.
+     */
+    public function render_volunteering(array $atts = []): string
+    {
+        $args = shortcode_atts([
+            'organization' => $this->api->get_organization_slug(),
+            'height'       => 850,
+        ], $atts, 'venue_family_volunteering');
+
+        $url = "{$this->api->get_api_base_url()}/embed/{$args['organization']}/volunteering";
+        return $this->render_embed_iframe($url, (int) $args['height'], __('Venue Family Volunteering', 'venue-family'));
+    }
+
+    /**
+     * [venue_family_dashboard] — Member dashboard embed.
+     */
+    public function render_dashboard(array $atts = []): string
+    {
+        $args = shortcode_atts([
+            'organization' => $this->api->get_organization_slug(),
+            'height'       => 800,
+        ], $atts, 'venue_family_dashboard');
+
+        $url = "{$this->api->get_api_base_url()}/embed/{$args['organization']}/dashboard";
+        return $this->render_embed_iframe($url, (int) $args['height'], __('Venue Family Member Dashboard', 'venue-family'));
+    }
+
+    /**
      * [venue_family_event] — Single event details showcase.
-     *
-     * @param array<string, mixed> $atts
-     * @return string
      */
     public function render_single_event(array $atts = []): string
     {
@@ -287,9 +356,6 @@ class Venue_Family_Shortcodes
         return (string) ob_get_clean();
     }
 
-    /**
-     * Helper to render standardized iframe embed wrapper.
-     */
     private function render_embed_iframe(string $url, int $height, string $title): string
     {
         wp_enqueue_style('venue-family-public');

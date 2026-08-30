@@ -6,25 +6,29 @@
 
     var el = element.createElement;
     var __ = i18n.__;
+    var sprintf = i18n.sprintf;
     var InspectorControls = blockEditor.InspectorControls || blockEditor.BlockControls;
     var PanelBody = components.PanelBody;
     var TextControl = components.TextControl;
     var SelectControl = components.SelectControl;
     var RangeControl = components.RangeControl;
+    var ToggleControl = components.ToggleControl;
 
     // Helper for generating block preview placeholder
     function blockPreview(title, description, icon) {
         return el('div', {
             className: 'vf-block-editor-preview',
             style: {
-                padding: '20px',
-                border: '2px dashed #2563eb',
-                borderRadius: '8px',
+                padding: '24px',
+                border: '2px dashed #3b82f6',
+                borderRadius: '10px',
                 background: '#f8fafc',
-                textAlign: 'center'
+                textAlign: 'center',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
             }
         }, [
-            el('h4', { key: 'title', style: { margin: '0 0 8px 0', color: '#1e293b' } }, title),
+            el('div', { key: 'badge', style: { display: 'inline-block', padding: '4px 10px', background: '#eff6ff', color: '#1d4ed8', borderRadius: '20px', fontSize: '11px', fontWeight: 'bold', marginBottom: '8px', textTransform: 'uppercase' } }, 'Venue Family'),
+            el('h4', { key: 'title', style: { margin: '0 0 6px 0', color: '#0f172a', fontSize: '16px' } }, title),
             el('p', { key: 'desc', style: { margin: 0, color: '#64748b', fontSize: '13px' } }, description)
         ]);
     }
@@ -34,7 +38,7 @@
         apiVersion: 2,
         title: __('Venue Family — Event Listings', 'venue-family'),
         icon: 'calendar-alt',
-        category: 'widgets',
+        category: 'venue-family',
         edit: function (props) {
             var attributes = props.attributes;
             var setAttributes = props.setAttributes;
@@ -65,6 +69,14 @@
                             onChange: function (val) { setAttributes({ view: val }); }
                         }),
                         el(RangeControl, {
+                            key: 'columns',
+                            label: __('Grid Columns', 'venue-family'),
+                            value: attributes.columns || 3,
+                            min: 1,
+                            max: 4,
+                            onChange: function (val) { setAttributes({ columns: val }); }
+                        }),
+                        el(RangeControl, {
                             key: 'limit',
                             label: __('Event Count Limit', 'venue-family'),
                             value: attributes.limit || 12,
@@ -80,24 +92,24 @@
                             onChange: function (val) { setAttributes({ type: val }); }
                         }),
                         el(TextControl, {
-                            key: 'organization',
-                            label: __('Organization Slug Override', 'venue-family'),
-                            value: attributes.organization || '',
-                            placeholder: 'Leave blank to use default settings',
-                            onChange: function (val) { setAttributes({ organization: val }); }
+                            key: 'location',
+                            label: __('Filter by Location Stub (Optional)', 'venue-family'),
+                            value: attributes.location || '',
+                            placeholder: 'e.g. main-theater',
+                            onChange: function (val) { setAttributes({ location: val }); }
                         })
                     ])
                 ),
                 el('div', { key: 'preview', className: props.className },
                     blockPreview(
                         __('Venue Family: Event Listings', 'venue-family'),
-                        sprintf(__('Renders %d %s events in %s view.', 'venue-family'), attributes.limit || 12, attributes.filter || 'upcoming', attributes.view || 'grid')
+                        sprintf(__('Renders up to %d %s events in %s view.', 'venue-family'), attributes.limit || 12, attributes.filter || 'upcoming', attributes.view || 'grid')
                     )
                 )
             ];
         },
         save: function () {
-            return null; // Rendered on server
+            return null;
         }
     });
 
@@ -106,7 +118,7 @@
         apiVersion: 2,
         title: __('Venue Family — Interactive Calendar', 'venue-family'),
         icon: 'calendar',
-        category: 'widgets',
+        category: 'venue-family',
         edit: function (props) {
             var attributes = props.attributes;
             var setAttributes = props.setAttributes;
@@ -127,6 +139,7 @@
                             key: 'type',
                             label: __('Event Type Filter (Optional)', 'venue-family'),
                             value: attributes.type || '',
+                            placeholder: 'e.g. show, class',
                             onChange: function (val) { setAttributes({ type: val }); }
                         })
                     ])
@@ -149,7 +162,7 @@
         apiVersion: 2,
         title: __('Venue Family — Ticket Checkout', 'venue-family'),
         icon: 'tickets-alt',
-        category: 'widgets',
+        category: 'venue-family',
         edit: function (props) {
             var attributes = props.attributes;
             var setAttributes = props.setAttributes;
@@ -193,7 +206,7 @@
         apiVersion: 2,
         title: __('Venue Family — Dynamic Form & Waiver', 'venue-family'),
         icon: 'feedback',
-        category: 'widgets',
+        category: 'venue-family',
         edit: function (props) {
             var attributes = props.attributes;
             var setAttributes = props.setAttributes;
@@ -232,12 +245,54 @@
         }
     });
 
-    // 5. Compact Widget Block
+    // 5. Locations Directory Block
+    blocks.registerBlockType('venue-family/locations', {
+        apiVersion: 2,
+        title: __('Venue Family — Spaces & Locations', 'venue-family'),
+        icon: 'location-alt',
+        category: 'venue-family',
+        edit: function (props) {
+            var attributes = props.attributes;
+            var setAttributes = props.setAttributes;
+
+            return [
+                el(InspectorControls, { key: 'controls' },
+                    el(PanelBody, { title: __('Locations Settings', 'venue-family'), initialOpen: true }, [
+                        el(RangeControl, {
+                            key: 'columns',
+                            label: __('Grid Columns', 'venue-family'),
+                            value: attributes.columns || 3,
+                            min: 1,
+                            max: 4,
+                            onChange: function (val) { setAttributes({ columns: val }); }
+                        }),
+                        el(TextControl, {
+                            key: 'inquiry_form_slug',
+                            label: __('Rental Inquiry Form Slug', 'venue-family'),
+                            value: attributes.inquiry_form_slug || 'rental-inquiry',
+                            onChange: function (val) { setAttributes({ inquiry_form_slug: val }); }
+                        })
+                    ])
+                ),
+                el('div', { key: 'preview', className: props.className },
+                    blockPreview(
+                        __('Venue Family: Spaces & Locations', 'venue-family'),
+                        __('Displays rental spaces, specs, capacities, and rental inquiry CTA.', 'venue-family')
+                    )
+                )
+            ];
+        },
+        save: function () {
+            return null;
+        }
+    });
+
+    // 6. Compact Widget Block
     blocks.registerBlockType('venue-family/widget', {
         apiVersion: 2,
         title: __('Venue Family — Compact Events Widget', 'venue-family'),
         icon: 'list-view',
-        category: 'widgets',
+        category: 'venue-family',
         edit: function (props) {
             var attributes = props.attributes;
             var setAttributes = props.setAttributes;
@@ -259,6 +314,48 @@
                     blockPreview(
                         __('Venue Family: Compact Widget', 'venue-family'),
                         sprintf(__('Renders compact list of %d upcoming events.', 'venue-family'), attributes.limit || 5)
+                    )
+                )
+            ];
+        },
+        save: function () {
+            return null;
+        }
+    });
+
+    // 7. Attendee Sign-In Kiosk
+    blocks.registerBlockType('venue-family/signin', {
+        apiVersion: 2,
+        title: __('Venue Family — Attendee Sign-In Kiosk', 'venue-family'),
+        icon: 'id-alt',
+        category: 'venue-family',
+        edit: function (props) {
+            return [
+                el('div', { key: 'preview', className: props.className },
+                    blockPreview(
+                        __('Venue Family: Sign-In Kiosk', 'venue-family'),
+                        __('Lobby check-in kiosk for attendance and sign-in sheets.', 'venue-family')
+                    )
+                )
+            ];
+        },
+        save: function () {
+            return null;
+        }
+    });
+
+    // 8. Orders Lookup
+    blocks.registerBlockType('venue-family/orders', {
+        apiVersion: 2,
+        title: __('Venue Family — Customer Orders Lookup', 'venue-family'),
+        icon: 'cart',
+        category: 'venue-family',
+        edit: function (props) {
+            return [
+                el('div', { key: 'preview', className: props.className },
+                    blockPreview(
+                        __('Venue Family: Customer Orders', 'venue-family'),
+                        __('Ticket buyer order and ticket lookup sheet.', 'venue-family')
                     )
                 )
             ];

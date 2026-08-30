@@ -2,12 +2,16 @@
 
 Official WordPress integration for Venue Family.
 
+[![Plugin Tests](https://github.com/Venue-Family/venue-family-wordpress/actions/workflows/test.yml/badge.svg)](https://github.com/Venue-Family/venue-family-wordpress/actions/workflows/test.yml)
+[![License: GPL v2](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
+
 ---
 
 ## Features
 
-- **Gutenberg Blocks**: 5 native block types (`event-list`, `calendar`, `tickets`, `form`, `widget`).
-- **Shortcodes**: 7 full shortcodes for all page builders (Elementor, Divi, Classic Editor).
+- **Gutenberg Blocks**: 8 native block types registered in a dedicated `Venue Family` category (`event-list`, `calendar`, `tickets`, `form`, `locations`, `widget`, `signin`, `orders`).
+- **Elementor Page Builder**: 5 custom Elementor widgets available directly in the Elementor visual panel.
+- **Shortcodes**: 11 shortcodes for all page builders (Elementor, Divi, Beaver Builder, Classic Editor, Bricks).
 - **Auto-Resizing & Scroll**: Zero-dependency `window.postMessage` bridge for dynamic height adjustments and in-embed modal scrolling.
 - **Conversion Tracking**: Automated integration with Google Analytics 4 (`gtag`), Google Tag Manager (`dataLayer`), and Meta Pixel (`fbq`).
 - **Google Event SEO**: Automatically injects Schema.org JSON-LD structured data into `<head>`.
@@ -19,7 +23,7 @@ Official WordPress integration for Venue Family.
 ## Directory Structure
 
 ```
-packages/venue-family-wordpress/
+venue-family-wordpress/
 ├── venue-family.php                  # Main plugin header & lifecycle hooks
 ├── readme.txt                        # WordPress.org standard metadata
 ├── README.md                         # Developer documentation
@@ -33,20 +37,24 @@ packages/venue-family-wordpress/
 │   ├── class-vf-analytics.php        # Conversion tracking bridge
 │   ├── class-vf-shortcodes.php       # Shortcode handlers & template loader
 │   ├── class-vf-blocks.php           # Gutenberg block registrations
-│   └── class-vf-widget.php           # Classic WordPress widget
+│   ├── class-vf-widget.php           # Classic WordPress widget
+│   ├── class-vf-elementor.php        # Elementor category & widget manager
+│   └── elementor/                    # Dedicated Elementor widget classes
 ├── assets/
 │   ├── js/
-│   │   ├── embed-resizer.js          # postMessage event listener
-│   │   ├── admin.js                  # Settings page scripts
+│   │   ├── embed-resizer.js          # postMessage event listener & pixel bridge
+│   │   ├── admin.js                  # Settings page AJAX scripts
 │   │   └── blocks.js                 # Gutenberg blocks definition
 │   └── css/
 │       ├── admin.css                 # Admin styles
-│       └── venue-family-public.css   # Responsive public cards & grids
+│       └── venue-family-public.css   # Responsive public cards, grids & locations
 ├── templates/
 │   ├── event-grid.php
 │   ├── event-list.php
 │   ├── event-card.php
 │   ├── event-single.php
+│   ├── location-grid.php
+│   ├── location-card.php
 │   └── embed-wrapper.php
 └── tests/
     ├── phpunit.xml
@@ -61,22 +69,18 @@ packages/venue-family-wordpress/
 
 ### 1. Isolated Unit Tests (PHPUnit)
 ```bash
-cd packages/venue-family-wordpress
-composer install
 composer test
 ```
 
 ### 2. Live WordPress Docker Test Environment (`wp-env`)
 ```bash
-cd packages/venue-family-wordpress
 npm install
 npx wp-env start
 ```
-This boots a live WordPress instance at `http://localhost:8888` with the plugin pre-activated (credentials: `admin` / `password`).
+Boots a live WordPress instance at `http://localhost:8888` with the plugin pre-activated (credentials: `admin` / `password`).
 
 ### 3. Playwright E2E Browser & Iframe Tests
 ```bash
-cd packages/venue-family-wordpress
 npx playwright test
 ```
 

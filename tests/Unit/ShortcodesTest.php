@@ -16,6 +16,8 @@ class ShortcodesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $GLOBALS['vf_test_options'] = [];
+        $GLOBALS['vf_test_transients'] = [];
         $this->api = new Venue_Family_API_Client(['organization_slug' => 'the-418-project']);
         $this->seo = new Venue_Family_SEO($this->api);
         $this->shortcodes = new Venue_Family_Shortcodes($this->api, $this->seo);
@@ -49,5 +51,40 @@ class ShortcodesTest extends TestCase
         $output = $this->shortcodes->render_form(['slug' => 'liability-waiver']);
         $this->assertStringContainsString('<iframe', $output);
         $this->assertStringContainsString('/embed/the-418-project/forms/liability-waiver', $output);
+    }
+
+    public function test_signin_shortcode_renders_iframe(): void
+    {
+        $output = $this->shortcodes->render_signin();
+        $this->assertStringContainsString('<iframe', $output);
+        $this->assertStringContainsString('/embed/the-418-project/sign-in', $output);
+    }
+
+    public function test_orders_shortcode_renders_iframe(): void
+    {
+        $output = $this->shortcodes->render_orders();
+        $this->assertStringContainsString('<iframe', $output);
+        $this->assertStringContainsString('/embed/the-418-project/orders', $output);
+    }
+
+    public function test_reviews_shortcode_renders_iframe(): void
+    {
+        $output = $this->shortcodes->render_reviews();
+        $this->assertStringContainsString('<iframe', $output);
+        $this->assertStringContainsString('/embed/reviews', $output);
+    }
+
+    public function test_volunteering_shortcode_renders_iframe(): void
+    {
+        $output = $this->shortcodes->render_volunteering();
+        $this->assertStringContainsString('<iframe', $output);
+        $this->assertStringContainsString('/embed/the-418-project/volunteering', $output);
+    }
+
+    public function test_dashboard_shortcode_renders_iframe(): void
+    {
+        $output = $this->shortcodes->render_dashboard();
+        $this->assertStringContainsString('<iframe', $output);
+        $this->assertStringContainsString('/embed/the-418-project/dashboard', $output);
     }
 }

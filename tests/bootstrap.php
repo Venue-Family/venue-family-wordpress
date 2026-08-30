@@ -330,3 +330,9 @@ require_once __DIR__ . '/../includes/class-vf-analytics.php';
 require_once __DIR__ . '/../includes/class-vf-shortcodes.php';
 require_once __DIR__ . '/../includes/class-vf-blocks.php';
 require_once __DIR__ . '/../includes/class-vf-widget.php';
+
+if (!function_exists('add_filter')) {
+    function add_filter(string $hook, callable|array $callback, int $priority = 10, int $accepted_args = 1): void {}
+}
+
+require_once __DIR__ . '/../includes/class-vf-elementor.php';

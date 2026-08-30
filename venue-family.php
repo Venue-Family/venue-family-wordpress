@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Venue Family — Theaters, Studios & Event Spaces
  * Plugin URI:        https://venuefamily.com/wordpress
- * Description:       Official WordPress integration for Venue Family. Embed live calendars, event listings, ticket checkouts, dynamic forms, and attendance kiosks on your website.
+ * Description:       Official WordPress integration for Venue Family. Embed live calendars, event listings, ticket checkouts, dynamic forms, spaces directory, and attendance kiosks on your website.
  * Version:           1.0.0
  * Requires at least: 6.0
  * Requires PHP:      8.0
@@ -38,6 +38,7 @@ final class Venue_Family_Plugin
     public Venue_Family_SEO $seo;
     public Venue_Family_Analytics $analytics;
     public Venue_Family_Blocks $blocks;
+    public ?Venue_Family_Elementor $elementor = null;
 
     public static function instance(): Venue_Family_Plugin
     {
@@ -61,6 +62,7 @@ final class Venue_Family_Plugin
         require_once VENUE_FAMILY_DIR . 'includes/class-vf-shortcodes.php';
         require_once VENUE_FAMILY_DIR . 'includes/class-vf-blocks.php';
         require_once VENUE_FAMILY_DIR . 'includes/class-vf-widget.php';
+        require_once VENUE_FAMILY_DIR . 'includes/class-vf-elementor.php';
 
         if (is_admin()) {
             require_once VENUE_FAMILY_DIR . 'includes/class-vf-admin.php';
@@ -94,6 +96,7 @@ final class Venue_Family_Plugin
         $this->analytics = new Venue_Family_Analytics();
         $this->shortcodes = new Venue_Family_Shortcodes($this->api, $this->seo);
         $this->blocks = new Venue_Family_Blocks($this->api, $this->shortcodes);
+        $this->elementor = new Venue_Family_Elementor($this->api, $this->shortcodes);
 
         if (is_admin()) {
             $this->admin = new Venue_Family_Admin($this->api);
@@ -120,6 +123,11 @@ final class Venue_Family_Plugin
         $options = get_option('venue_family_options', []);
         $accent_color = !empty($options['accent_color']) ? sanitize_hex_color($options['accent_color']) : '#2563eb';
         $custom_css = ":root { --vf-accent-color: {$accent_color}; }";
+
+        if (!empty($options['custom_css'])) {
+            $custom_css .= "\n" . wp_strip_all_tags($options['custom_css']);
+        }
+
         wp_add_inline_style('venue-family-public', $custom_css);
 
         $api_base = !empty($options['api_base_url']) ? esc_url_raw($options['api_base_url']) : VENUE_FAMILY_DEFAULT_API_URL;
@@ -154,6 +162,7 @@ final class Venue_Family_Plugin
             'enable_gtm_tracking' => false,
             'enable_meta_pixel' => false,
             'cache_ttl' => 900, // 15 minutes
+            'custom_css' => '',
         ];
 
         if (false === get_option('venue_family_options')) {

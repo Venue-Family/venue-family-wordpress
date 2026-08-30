@@ -306,3 +306,61 @@
         justify-content: space-between;
     }
 }
+
+/* ==========================================================================
+   Locations & Spaces Grid
+   ========================================================================== */
+.vf-locations-grid {
+    display: grid;
+    gap: 24px;
+    margin: 24px 0;
+}
+
+.vf-location-card {
+    background: var(--vf-card-bg);
+    border: 1px solid var(--vf-border-color);
+    border-radius: var(--vf-radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vf-location-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.08);
+}
+
+.vf-location-address {
+    font-size: 13px;
+    color: var(--vf-text-secondary);
+    margin-bottom: 12px;
+}
+
+.vf-location-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 13px;
+}
+
+.vf-spec-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.vf-spec-label {
+    color: var(--vf-text-muted);
+    font-weight: 500;
+}
+
+.vf-spec-val {
+    color: var(--vf-text-primary);
+    font-weight: 700;
+}
